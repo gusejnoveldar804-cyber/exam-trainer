@@ -6,9 +6,9 @@
 <title>Тренажёр экзаменационных вопросов</title>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mu:#6b6a64;--bd:#dcdad2;--ac:#2f5d50;--acx:#fff;--ok:#1f7a45;--okb:#e2f3e8;--er:#b3261e;--erb:#fbe6e4}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--card:#222220;--tx:#eeede8;--mu:#a3a29a;--bd:#3a3a36;--ac:#7fc4ad;--acx:#10201b;--ok:#6fd39a;--okb:#1b3326;--er:#f28b82;--erb:#3b1f1d}}
-:root[data-theme="dark"]{--bg:#171716;--card:#222220;--tx:#eeede8;--mu:#a3a29a;--bd:#3a3a36;--ac:#7fc4ad;--acx:#10201b;--ok:#6fd39a;--okb:#1b3326;--er:#f28b82;--erb:#3b1f1d}
+--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mu:#6b6a64;--bd:#dcdad2;--ac:#2f5d50;--acx:#fff;--ok:#1f7a45;--okb:#e2f3e8;--er:#b3261e;--wn:#b7791f;--wnb:#fbf0d5;--erb:#fbe6e4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--card:#222220;--tx:#eeede8;--mu:#a3a29a;--bd:#3a3a36;--ac:#7fc4ad;--acx:#10201b;--ok:#6fd39a;--okb:#1b3326;--er:#f28b82;--wn:#e0b050;--wnb:#3b2f12;--erb:#3b1f1d}}
+:root[data-theme="dark"]{--bg:#171716;--card:#222220;--tx:#eeede8;--mu:#a3a29a;--bd:#3a3a36;--ac:#7fc4ad;--acx:#10201b;--ok:#6fd39a;--okb:#1b3326;--er:#f28b82;--wn:#e0b050;--wnb:#3b2f12;--erb:#3b1f1d}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -17,6 +17,17 @@ h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:0 0 10px}
 .mu{color:var(--mu);font-size:14px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:14px 0}
 textarea{width:100%;min-height:150px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px;font:14px/1.4 ui-monospace,Menlo,monospace}
+.sbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 0 6px;border-bottom:1px solid var(--bd)}
+.sbar .bar{margin:6px 0 0}
+.wq{padding:14px 0;border-bottom:1px solid var(--bd)}
+.wt{font-weight:700;margin-bottom:6px}
+.wo{padding:7px 10px;margin:2px 0 2px 14px;border:1px solid transparent;border-radius:8px;cursor:pointer}
+.wo:not(.lk):not(.sk):hover{background:var(--card);border-color:var(--bd)}
+.wo.ok{background:var(--okb);border-color:var(--ok)}.wo.er{background:var(--erb);border-color:var(--er)}.wo.lk{cursor:default}
+.wo.sk{background:var(--wnb);border-color:var(--wn)}
+.wo.skopt{margin-top:6px;color:var(--mu);font-size:15px}
+.wo b{display:inline-block;min-width:24px}
+select{padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px}
 input[type=text]{flex:1;min-width:150px;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px}
 input[type=number]{width:80px;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px}
 button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:10px 16px}
@@ -73,6 +84,7 @@ function parse(text,defA,digits){
   }
   const opRe=new RegExp('^\\(?(['+(digits?'A-EА-Е1-5':'A-EА-Е')+'])[\\).:]\\s*(.+)$','i');
   const ansRe=/^(?:ответ|правильный ответ|answer|correct)\s*[:\-–—]?\s*\(?([A-EА-Е1-5])\)?(?![A-Za-zА-Яа-яЁё])/i;
+  const numMode=!digits&&text.split(/\r?\n/).filter(l=>/^\s*(?:[-*+•]\s+)?(?:\*\*)?\d+[\).]\s+\S/.test(l)).length>=3;
   let cur=null;
   const fin=()=>{if(cur&&cur.a<0&&defA&&cur.o.length>=2)cur.a=0;if(cur&&cur.q&&cur.o.length>=2&&cur.a>=0&&cur.a<cur.o.length)out.push({q:cur.q.trim(),o:cur.o,a:cur.a});else if(cur&&cur.o.length)bad++;cur=null};
   for(let raw of text.split(/\r?\n/)){
@@ -87,6 +99,7 @@ function parse(text,defA,digits){
     if(op)continue;
     const nm=!digits&&s.match(/^\d+[\).]\s+(.+)$/);
     if(nm){ if(cur&&cur.o.length)fin(); cur={q:nm[1],o:[],a:-1}; continue;}
+    if(numMode&&cur&&cur.o.length){ if(/^[a-zа-яё«(]/.test(s))cur.o[cur.o.length-1]+=' '+s; continue;}
     if(cur&&cur.o.length)fin();
     if(!cur)cur={q:'',o:[],a:-1};
     cur.q+=(cur.q?' ':'')+s;
@@ -97,9 +110,12 @@ function addQuestions(text){
   const dfa=$('dfa')?$('dfa').checked:true;
   let r=parse(text,dfa,false); if(!r.out.length)r=parse(text,dfa,true);
   const {out,bad}=r; let added=0;
-  const have=new Set(bank.map(b=>b.q));
-  out.forEach(x=>{if(!have.has(x.q)){bank.push({id:Date.now()+'_'+Math.random().toString(36).slice(2,7),q:x.q,o:x.o,a:x.a,seen:0,wrong:0});have.add(x.q);added++}});
-  save(); msg=`Добавлено в «${subj().name}»: ${added}. Дубликатов пропущено: ${out.length-added}. Не распознано блоков: ${bad}.`;
+  const key=x=>x.q+'|'+x.o.join('|'),have=new Map(),inc=new Map();
+  bank.forEach(b=>have.set(key(b),(have.get(key(b))||0)+1));
+  out.forEach(x=>{const k=key(x),n=(inc.get(k)||0)+1;inc.set(k,n);
+    if(n>(have.get(k)||0)){bank.push({id:Date.now()+'_'+Math.random().toString(36).slice(2,7),q:x.q,o:x.o,a:x.a,seen:0,wrong:0});added++}});
+  save(); msg=`Добавлено в «${subj().name}»: ${added}. Уже было в базе: ${out.length-added}. Не распознано блоков: ${bad}.`;
+
   render();
 }
 function pick(n,mode){
@@ -123,12 +139,29 @@ function startTest(){
   T={name:subj().name,qs:qs.map(q=>({q,idx:shuf(q.o.map((_,i)=>i)),chosen:-1,done:false})),i:0};
   screen='test';render();
 }
-function sel(k){const it=T.qs[T.i];if(it.done)return;it.chosen=k;render()}
-function check(){
-  const it=T.qs[T.i];if(it.done||it.chosen<0)return;
-  it.done=true;it.q.seen++;if(it.idx[it.chosen]!==it.q.a)it.q.wrong++;save();render();
+const CY=['А','Б','В','Г','Д'];
+function qHtml(i){
+  const it=T.qs[i],q=it.q,done=it.done;
+  return `<div class="wq" id="q${i}"><div class="wt">${i+1}. ${esc(q.q)}</div>`+
+  it.idx.map((oi,k)=>{let c='';if(done){if(oi===q.a)c=' ok';else if(k===it.chosen)c=' er'}
+    return `<div class="wo${c}${done?' lk':''}" ${done?'':`onclick="answerQ(${i},${k})"`}><b>${CY[k]})</b> ${esc(q.o[oi])}${done&&oi===q.a?' ✓':''}${done&&k===it.chosen&&oi!==q.a?' ✗':''}</div>`}).join('')+(done?'':`<div class="wo skopt${it.skipped?' sk':''}" onclick="skipQ(${i})"><b>—</b> ${it.skipped?'Пропущено (нажми ещё раз, чтобы отменить)':'Пропустить вопрос'}</div>`)+'</div>';
 }
-function next(){ if(T.i<T.qs.length-1){T.i++;render()}else{screen='result';render()} }
+function barHtml(){
+  const N=T.qs.length,ans=T.qs.filter(x=>x.done).length,okc=T.qs.filter(x=>x.done&&x.idx[x.chosen]===x.q.a).length,open=N-ans;
+  return `<div class="row" style="margin:0;justify-content:space-between;flex-wrap:nowrap"><div class="mu">Отвечено ${ans} из ${N} · верно ${okc} · неверно ${ans-okc} · пропущено ${T.qs.filter(x=>!x.done&&x.skipped).length}</div><button class="p" style="padding:6px 12px;white-space:nowrap" onclick="finishQ()">Завершить</button></div>
+  <div class="bar"><i style="width:${ans/N*100}%"></i></div>`+
+  (T.fin?`<div style="margin-top:8px"><b>Без ответа: ${open}.</b> Завершить экзамен? Неотвеченные засчитаются как пропущенные.<div class="row" style="margin-top:6px"><button class="p" onclick="finishQ(true)">Да, завершить</button><button onclick="T.fin=false;$('bar').innerHTML=barHtml()">Продолжить</button></div></div>`:'');
+}
+function answerQ(i,k){
+  const it=T.qs[i];if(it.done)return;
+  it.chosen=k;it.done=true;it.skipped=false;it.q.seen++;if(it.idx[k]!==it.q.a)it.q.wrong++;save();
+  $('q'+i).outerHTML=qHtml(i);$('bar').innerHTML=barHtml();
+}
+function skipQ(i){const it=T.qs[i];if(it.done)return;it.skipped=!it.skipped;$('q'+i).outerHTML=qHtml(i);$('bar').innerHTML=barHtml()}
+function finishQ(force){
+  if(!force&&T.qs.some(x=>!x.done)){T.fin=true;$('bar').innerHTML=barHtml();return}
+  screen='result';T.fin=false;render();window.scrollTo(0,0);
+}
 
 function render(){
   const app=$('app');
@@ -149,7 +182,7 @@ function render(){
     <input type="number" id="from" min="1" value="1"> по <input type="number" id="to" min="1" value="${bank.length}"></div>
     <div class="row"><label><input type="radio" name="m" value="all"> Все вопросы вразброс</label></div>
     <div class="mu" style="margin-top:8px">Порядок вариантов ответа каждый раз перемешивается.</div>
-    <div class="row"><button class="p" onclick="startTest()">Начать тест</button></div></div>`:'<div class="mu">Сначала добавь вопросы ниже.</div>'}</div>
+    <div class="row"><button class="p" onclick="startTest()">Начать тест</button><button onclick="openList()">Просмотр и правка вопросов</button></div></div>`:'<div class="mu">Сначала добавь вопросы ниже.</div>'}</div>
     <div class="card"><h2>Добавить вопросы в «${esc(sj.name)}»</h2>
     <div class="mu">Если правильный ответ всегда A, файл выглядит так (пустые строки не обязательны):<pre style="margin:6px 0;white-space:pre-wrap">1. Столица Франции?
 A) Париж
@@ -170,22 +203,28 @@ E) Лиссабон</pre>Можно и с явной строкой «Ответ
     <button onclick="$('imp').click()">Импорт из файла</button></div></div>
     ${bank.length?`<div class="row"><button onclick="resetStats()">Сбросить статистику</button><button onclick="clearBank()">Удалить вопросы предмета</button></div>`:''}`;
   } else if(screen==='test'){
-    const it=T.qs[T.i],q=it.q,done=it.done,num=bank.indexOf(q)+1;
-    app.innerHTML=`<div class="bar"><i style="width:${(T.i+(done?1:0))/T.qs.length*100}%"></i></div>
-    <div class="mu">${esc(T.name)} · вопрос ${T.i+1} из ${T.qs.length} · № в базе: ${num}</div>
-    <div class="card"><h2>${esc(q.q)}</h2>
-    ${it.idx.map((oi,k)=>{let c='';if(done){if(oi===q.a)c='ok';else if(k===it.chosen)c='er'}else if(k===it.chosen)c='pick';
-      return `<button class="opt ${c}" ${done?'disabled style="opacity:1"':''} onclick="sel(${k})"><b>${L[k]}</b><span>${esc(q.o[oi])}</span></button>`}).join('')}
-    ${done?`<div style="margin-top:10px;font-weight:600;color:var(--${it.idx[it.chosen]===q.a?'ok':'er'})">${it.idx[it.chosen]===q.a?'Верно!':'Неверно. Правильный ответ подсвечен зелёным.'}</div>
-    <div class="row"><button class="p" onclick="next()">${T.i<T.qs.length-1?'Дальше':'Результат'}</button></div>`
-    :`<div class="row"><button class="p" ${it.chosen<0?'disabled':''} onclick="check()">Проверить</button></div>`}</div>
-    <div class="row"><button onclick="screen='home';render()">Выйти</button></div>`;
+    app.innerHTML=`<div id="bar" class="sbar"></div>
+    <h1 style="margin-top:14px">${esc(T.name)}</h1>
+    <div class="mu">Вопросов: ${T.qs.length}. Листай вниз и нажимай на вариант ответа: он сразу проверится. Под каждым вопросом есть пункт «Пропустить вопрос» (подсвечивается жёлтым), к пропущенному можно вернуться и ответить.</div>
+    <div id="wl">${T.qs.map((_,i)=>qHtml(i)).join('')}</div>
+    <div class="row"><button class="p" onclick="finishQ()">Завершить экзамен</button><button onclick="screen='home';render()">Выйти</button></div>`;
+    $('bar').innerHTML=barHtml();
+  } else if(screen==='list'){
+    app.innerHTML=`<h1>Вопросы: ${esc(subj().name)}</h1><div class="mu" id="cnt"></div>
+    <div class="row"><input type="text" id="ls" placeholder="Поиск по тексту вопроса или вариантов" value="${esc(LS.q)}" oninput="LS.q=this.value;LS.pg=0;drawList()">
+    <select id="lf" onchange="LS.f=this.value;LS.pg=0;drawList()"><option value="all">Все</option><option value="bad">С проблемами</option><option value="wrong">С моими ошибками</option></select></div>
+    <div id="lst"></div>
+    <div class="row"><button onclick="addQ()">+ Новый вопрос</button><button onclick="screen='home';render()">Назад</button></div>`;
+    $('lf').value=LS.f;drawList();
   } else {
-    const ok=T.qs.filter(x=>x.done&&x.idx[x.chosen]===x.q.a).length,tot=T.qs.length,wr=T.qs.filter(x=>x.done&&x.idx[x.chosen]!==x.q.a);
-    app.innerHTML=`<h1>Результат</h1><div class="card"><div class="big">${ok} / ${tot}</div><div class="mu">${Math.round(ok/tot*100)}% правильных</div></div>
+    const ok=T.qs.filter(x=>x.done&&x.idx[x.chosen]===x.q.a).length,tot=T.qs.length,wr=T.qs.filter(x=>x.done&&x.idx[x.chosen]!==x.q.a),sk=T.qs.filter(x=>!x.done);
+    app.innerHTML=`<h1>Результат</h1><div class="card"><div class="big">${ok} / ${tot}</div><div class="mu">${Math.round(ok/tot*100)}% правильных · неверно: ${wr.length} · пропущено: ${sk.length}</div></div>
     ${wr.length?`<div class="card"><h2>Ошибки (${wr.length})</h2>${wr.map(x=>`<div class="rev"><b>${esc(x.q.q)}</b><br>
-    <span style="color:var(--er)">Ты: ${x.chosen>=0?esc(x.q.o[x.idx[x.chosen]]):'—'}</span><br>
-    <span style="color:var(--ok)">Верно: ${esc(x.q.o[x.q.a])}</span></div>`).join('')}</div>`:'<div class="card">Без ошибок!</div>'}
+    <span style="color:var(--er)">Ты: ${esc(x.q.o[x.idx[x.chosen]])}</span><br>
+    <span style="color:var(--ok)">Верно: ${esc(x.q.o[x.q.a])}</span></div>`).join('')}</div>`:''}
+    ${sk.length?`<div class="card"><h2>Пропущено и без ответа (${sk.length})</h2>${sk.map(x=>`<div class="rev"><b>${esc(x.q.q)}</b><br>
+    <span style="color:var(--ok)">Верно: ${esc(x.q.o[x.q.a])}</span></div>`).join('')}</div>`:''}
+    ${!wr.length&&!sk.length?'<div class="card">Без ошибок!</div>':''}
     <div class="row"><button class="p" onclick="screen='home';render()">В начало</button></div>`;
   }
 }
@@ -245,6 +284,67 @@ async function loadFile(inp){
 }
 function resetStats(){bank.forEach(b=>{b.seen=0;b.wrong=0});save();msg='Статистика сброшена.';render()}
 function clearBank(){if(confirm('Удалить все вопросы предмета «'+subj().name+'»?')){subj().bank=[];useSubj();save();msg='';render()}}
+let LS={q:'',f:'all',pg:0,ed:null,draft:null,isNew:false};
+const PS=20,badQ=q=>q.o.length!==5||q.o.some(x=>!String(x).trim())||new Set(q.o.map(x=>String(x).trim())).size!==q.o.length;
+function openList(){LS={q:'',f:'all',pg:0,ed:null,draft:null,isNew:false};screen='list';render()}
+function drawList(){
+  const nb=bank.filter(badQ).length;
+  $('cnt').textContent='Всего вопросов: '+bank.length+' · с проблемами (не 5 вариантов, пустые или одинаковые варианты): '+nb;
+  const t=LS.q.trim().toLowerCase();
+  let items=bank.map((q,i)=>({q,n:i+1})).filter(x=>(LS.f==='all'||(LS.f==='bad'&&badQ(x.q))||(LS.f==='wrong'&&x.q.wrong>0))&&(!t||(x.q.q+' '+x.q.o.join(' ')).toLowerCase().includes(t)||LS.ed===x.q.id));
+  const pages=Math.max(1,Math.ceil(items.length/PS));LS.pg=Math.min(LS.pg,pages-1);
+  const view=items.slice(LS.pg*PS,LS.pg*PS+PS);
+  const pager=`<div class="row" style="justify-content:space-between"><button ${LS.pg<1?'disabled':''} onclick="LS.pg--;drawList()">←</button><span class="mu">Найдено: ${items.length} · страница ${LS.pg+1} из ${pages}</span><button ${LS.pg>=pages-1?'disabled':''} onclick="LS.pg++;drawList()">→</button></div>`;
+  $('lst').innerHTML=pager+(view.length?view.map(x=>x.q.id===LS.ed?editHtml():itemHtml(x.q,x.n)).join(''):'<div class="card mu">Ничего не найдено.</div>')+(view.length>4?pager:'');
+  const e=$('ed');if(e&&LS.scroll){e.scrollIntoView({block:'center'});LS.scroll=false}
+}
+function itemHtml(q,n){
+  const b=badQ(q);
+  return `<div class="card"><div class="mu">№${n}${b?' · <span style="color:var(--er)">⚠ вариантов: '+q.o.length+'</span>':''}${q.wrong?' · ошибок: '+q.wrong:''}</div>
+  <b>${esc(q.q)}</b>${q.o.map((t,i)=>`<div style="${i===q.a?'color:var(--ok);font-weight:600':''}">${'ABCDEFGH'[i]}) ${esc(t)}${i===q.a?' ✓':''}</div>`).join('')}
+  <div class="row"><button onclick="editQ('${q.id}')">Изменить</button><button onclick="delQ('${q.id}')">Удалить</button></div></div>`;
+}
+function editHtml(){
+  const d=LS.draft;
+  return `<div class="card" id="ed" style="border-color:var(--ac)"><h2>${LS.isNew?'Новый вопрос':'Редактирование'}</h2>
+  <textarea style="min-height:70px" oninput="LS.draft.q=this.value">${esc(d.q)}</textarea>
+  <div class="mu" style="margin:8px 0 2px">Отметь кружком правильный вариант:</div>
+  ${d.o.map((t,i)=>`<div class="row" style="margin-top:6px"><input type="radio" name="ea" ${d.a===i?'checked':''} onchange="LS.draft.a=${i}"><b>${'ABCDEFGH'[i]}</b><input type="text" value="${esc(t)}" oninput="LS.draft.o[${i}]=this.value"><button onclick="rmOpt(${i})" title="Убрать вариант">✕</button></div>`).join('')}
+  <div class="row">${d.o.length<5?'<button onclick="addOpt()">+ Добавить вариант</button>':''}</div>
+  <div id="emsg" style="color:var(--er);margin-top:8px"></div>
+  <div class="row"><button class="p" onclick="saveQ()">Сохранить</button><button onclick="cancelQ()">Отмена</button></div></div>`;
+}
+function editQ(id){
+  if(LS.ed&&LS.isNew)cancelQ(true);
+  const q=bank.find(x=>x.id===id);if(!q)return;
+  LS.ed=id;LS.isNew=false;LS.scroll=true;LS.draft={q:q.q,o:q.o.slice(),a:q.a};drawList();
+}
+function addOpt(){LS.draft.o.push('');drawList()}
+function rmOpt(i){const d=LS.draft;d.o.splice(i,1);if(i<d.a)d.a--;else if(i===d.a)d.a=0;drawList()}
+function saveQ(){
+  const d=LS.draft,em=$('emsg');
+  if(!d.q.trim()){em.textContent='Введи текст вопроса.';return}
+  if(!String(d.o[d.a]||'').trim()){em.textContent='Правильный вариант пуст. Заполни его или выбери другой.';return}
+  let na=0;const no=[];d.o.forEach((t,i)=>{if(String(t).trim()){if(i===d.a)na=no.length;no.push(String(t).trim())}});
+  if(no.length<2){em.textContent='Нужно минимум 2 варианта.';return}
+  const q=bank.find(x=>x.id===LS.ed);q.q=d.q.trim();q.o=no;q.a=na;
+  LS.ed=null;LS.draft=null;LS.isNew=false;save();drawList();
+}
+function cancelQ(silent){
+  if(LS.isNew){const i=bank.findIndex(x=>x.id===LS.ed);if(i>=0)bank.splice(i,1);save()}
+  LS.ed=null;LS.draft=null;LS.isNew=false;if(!silent)drawList();
+}
+function delQ(id){
+  const q=bank.find(x=>x.id===id);if(!q)return;
+  if(!confirm('Удалить вопрос «'+q.q.slice(0,80)+'»?'))return;
+  bank.splice(bank.indexOf(q),1);if(LS.ed===id){LS.ed=null;LS.draft=null}save();drawList();
+}
+function addQ(){
+  if(LS.ed&&LS.isNew)cancelQ(true);
+  const q={id:Date.now()+'_n'+Math.random().toString(36).slice(2,6),q:'',o:['','','','',''],a:0,seen:0,wrong:0};
+  bank.push(q);save();LS.q='';LS.f='all';if($('ls'))$('ls').value='';if($('lf'))$('lf').value='all';
+  LS.pg=Math.floor((bank.length-1)/PS);LS.ed=q.id;LS.isNew=true;LS.scroll=true;LS.draft={q:'',o:['','','','',''],a:0};drawList();
+}
 function exportData(){
   try{
     const blob=new Blob([JSON.stringify({app:'exam-trainer',v:1,date:new Date().toISOString(),subjects:D.subjects},null,1)],{type:'application/json'});
